@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AOH 2025 - Unit #2 Gatepass Summary</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+  body {
+    font-family: 'Segoe UI', sans-serif;
+    background: #f9fbfd;
+    margin: 0;
+    padding: 0;
+  }
+  header {
+    background: linear-gradient(to right, #004aad, #0099ff);
+    color: white;
+    padding: 10px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+  }
+  .logo-title {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 1;
+  }
+  .logo-title img {
+    height: 80px;
+    margin-right: 15px;
+  }
+  .logo-title h1 {
+    margin: 0;
+    font-size: 26px;
+    font-weight: bold;
+    letter-spacing: 0.5px;
+    text-align: center;
+  }
+  #datetime {
+    font-size: 16px;
+    position: absolute;
+    right: 20px;
+    top: 25px;
+    color: white;
+  }
+  main {
+    padding: 20px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+    background: white;
+  }
+  th, td {
+    border: 1px solid #ccc;
+    text-align: center;
+    padding: 8px;
+  }
+  th {
+    background: #004aad;
+    color: white;
+  }
+  tfoot td {
+    font-weight: bold;
+    background: #e6f0ff;
+  }
+  .chart-container {
+    margin-top: 40px;
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    padding: 20px;
+  }
+  h2 {
+    text-align: center;
+    color: #004aad;
+    margin-bottom: 10px;
+  }
+</style>
+</head>
+<body>
+  <header>
+    <div class="logo-title">
+      <img src="https://i.postimg.cc/0j0KGBrk/Image.png" alt="DB Power Ltd">
+      <h1>AOH 2025 - Unit #2 Gatepass Summary</h1>
+    </div>
+    <div id="datetime"></div>
+  </header>
+
+  <main>
+    <table id="gatepassTable">
+      <thead>
+        <tr>
+          <th>Contractor Name</th>
+          <th>Work Place</th>
+          <th>Total Gate Pass</th>
+        </tr>
+      </thead>
+      <tbody>
+        <!-- 👇 Yahan aap manually apna data Notepad me likh sakte hain -->
+        <tr>
+          <td>Precision</td>
+          <td>Boiler</td>
+          <td>50</td>
+        </tr>
+        <tr>
+          <td>Pankaj Enterprises</td>
+          <td>ESP Area</td>
+          <td>15</td>
+        </tr>
+      </tbody>
+      <tfoot>
+        <tr>
+          <td colspan="2">Grand Total</td>
+          <td id="grandTotal"></td>
+        </tr>
+      </tfoot>
+    </table>
+
+    <div class="chart-container">
+      <h2>Contractor Wise Gate Pass Graph</h2>
+      <canvas id="gatepassChart"></canvas>
+    </div>
+  </main>
+
+  <script>
+    // Live Date & Time
+    function updateDateTime() {
+      const now = new Date();
+      const formatted = now.toLocaleString();
+      document.getElementById('datetime').textContent = formatted;
+    }
+    setInterval(updateDateTime, 1000);
+    updateDateTime();
+
+    // Grand Total Calculation
+    function calculateTotal() {
+      const table = document.getElementById('gatepassTable');
+      const rows = table.getElementsByTagName('tbody')[0].getElementsByTagName('tr');
+      let total = 0;
+      for (let i = 0; i < rows.length; i++) {
+        const val = parseInt(rows[i].getElementsByTagName('td')[2].textContent.trim());
+        if (!isNaN(val)) total += val;
+      }
+      document.getElementById('grandTotal').textContent = total;
+    }
+    calculateTotal();
+
+    // Chart.js Bar Graph
+    function generateChart() {
+      const rows = document.querySelectorAll('#gatepassTable tbody tr');
+      const labels = [];
+      const data = [];
+      rows.forEach(row => {
+        const name = row.children[0].textContent.trim();
+        const val = parseInt(row.children[2].textContent.trim());
+        if (name && !isNaN(val)) {
+          labels.push(name);
+          data.push(val);
+        }
+      });
+
+      const ctx = document.getElementById('gatepassChart').getContext('2d');
+      new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: labels,
+          datasets: [{
+            label: 'Total Gate Pass',
+            data: data,
+            backgroundColor: ['#007bff', '#00c4ff', '#009688', '#ff9800', '#e91e63'],
+          }]
+        },
+        options: {
+          responsive: true,
+          scales: {
+            y: { beginAtZero: true }
+          }
+        }
+      });
+    }
+
+    generateChart();
+  </script>
+</body>
+</html>
